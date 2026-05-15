@@ -70,10 +70,11 @@ public class ByClassPathYangLoaderService implements YangLoaderService {
                     yangLoadModelUtil.getModelSemVer(), yangLoadModelUtil.getModelRevision()));
                 LOG.info("Loaded yang model {} with version {}", yangLoadModelUtil.getModelName(),
                     yangLoadModelUtil.getVersionToStore());
-            } catch (YangSyntaxErrorException | ExecutionException | TimeoutException | IOException e) {
+            } catch (YangSyntaxErrorException | ExecutionException | TimeoutException | IOException
+                    | SourceSyntaxException e) {
                 throw new YangLoadException(
                     String.format("Loading YangModuleInfo [%s] failed!", yangModuleInfo.getName()), e);
-            } catch (InterruptedException | SourceSyntaxException e) {
+            } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 throw new YangLoadException(String.format("Interrupted while loading YangModuleInfo [%s] failed!",
                     yangModuleInfo.getName()), e);

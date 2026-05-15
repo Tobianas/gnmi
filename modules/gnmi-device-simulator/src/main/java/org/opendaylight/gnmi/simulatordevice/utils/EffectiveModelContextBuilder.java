@@ -14,7 +14,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -27,8 +26,8 @@ import org.opendaylight.yangtools.yang.model.api.source.YangTextSource;
 import org.opendaylight.yangtools.yang.model.spi.source.StringYangTextSource;
 import org.opendaylight.yangtools.yang.parser.api.YangParser;
 import org.opendaylight.yangtools.yang.parser.api.YangParserException;
-import org.opendaylight.yangtools.yang.parser.api.YangParserFactory;
 import org.opendaylight.yangtools.yang.parser.api.YangSyntaxErrorException;
+import org.opendaylight.yangtools.yang.parser.ri.DefaultYangParserFactory;
 
 /**
  * EffectiveModelContextBuilder build {@link EffectiveModelContext} from provided path to folder which contains
@@ -81,12 +80,8 @@ public class EffectiveModelContextBuilder {
      */
     public EffectiveModelContext build() throws EffectiveModelContextBuilderException {
         if (this.yangModulesPath != null || this.yangModulesInfo != null) {
-            final YangParserFactory factory = ServiceLoader.load(
-                    YangParserFactory.class, YangParserFactory.class.getClassLoader())
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException("YangParserFactory service not found"));
 
-            final YangParser parser = factory.createParser();
+            final YangParser parser = new DefaultYangParserFactory().createParser();
 
             if (this.yangModulesInfo != null) {
                 addYangSourcesFromYangModulesInfo(parser, this.yangModulesInfo);
@@ -116,7 +111,7 @@ public class EffectiveModelContextBuilder {
                 final CharSource sanitizedYangByteSource = YangModelSanitizer
                         .removeRegexpPosix(com.google.common.io.Files.asCharSource(file, StandardCharsets.UTF_8));
                 final YangTextSource statementSource = new StringYangTextSource(
-                    new SourceIdentifier(file.getName()),
+                    SourceIdentifier.ofYangFileName(file.getName()),
                     sanitizedYangByteSource.read());
 
                 parser.addSource(statementSource);
@@ -135,7 +130,7 @@ public class EffectiveModelContextBuilder {
                 final CharSource sanitizedYangByteSource = YangModelSanitizer
                         .removeRegexpPosix(yangModuleInfo.getYangTextCharSource());
                 final YangTextSource statementSource = new StringYangTextSource(
-                        new SourceIdentifier(yangModuleInfo.getName().getLocalName() + ".yang"),
+                        new SourceIdentifier(yangModuleInfo.getName().getLocalName()),
                         sanitizedYangByteSource.read());
 
                 parser.addSource(statementSource);
